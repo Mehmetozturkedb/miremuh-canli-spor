@@ -1,17 +1,19 @@
+const LOGO_BASE = "https://raw.githubusercontent.com/Mehmetozturkedb/miremuh-canli-spor/main/logos/";
+
 const CHANNELS = [
-  { id: "miremuh-canli-spor", name: "MİREMUH CANLI SPOR", group: "Ana Yayın", logo: "https://raw.githubusercontent.com/Mehmetozturkedb/miremuh-canli-spor/main/logos/miremuh.png", url: "https://www.trtspor.com.tr/", streamUrl: "", proxy: false },
-  { id: "trt-spor", name: "TRT Spor", group: "Ücretsiz Spor", logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5c/TRT_Spor_logo.svg/512px-TRT_Spor_logo.svg.png", url: "https://www.trtspor.com.tr/", streamUrl: "", proxy: true },
-  { id: "trt-spor-yildiz", name: "TRT Spor Yıldız", group: "Ücretsiz Spor", logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/49/TRT_Spor_Y%C4%B1ld%C4%B1z_logo.svg/512px-TRT_Spor_Y%C4%B1ld%C4%B1z_logo.svg.png", url: "https://www.trtspor.com.tr/", streamUrl: "", proxy: true },
-  { id: "a-spor", name: "A Spor", group: "Ücretsiz Spor", logo: "https://upload.wikimedia.org/wikipedia/tr/thumb/9/96/A_Spor_logosu.svg/512px-A_Spor_logosu.svg.png", url: "https://www.aspor.com.tr/", streamUrl: "", proxy: true },
-  { id: "ht-spor", name: "HT Spor", group: "Ücretsiz Spor", logo: "https://raw.githubusercontent.com/Mehmetozturkedb/miremuh-canli-spor/main/logos/ht-spor.png", url: "https://www.htspor.com/", streamUrl: "", proxy: true },
-  { id: "fb-tv", name: "FB TV", group: "Kulüp Kanalları", logo: "https://raw.githubusercontent.com/Mehmetozturkedb/miremuh-canli-spor/main/logos/fb-tv.png", url: "https://www.fenerbahce.org/", streamUrl: "", proxy: true },
-  { id: "bein-1", name: "beIN SPORTS 1", group: "Premium Spor", logo: "https://raw.githubusercontent.com/Mehmetozturkedb/miremuh-canli-spor/main/logos/bein-1.png", url: "https://www.beinsports.com.tr/", streamUrl: "", proxy: true },
-  { id: "bein-2", name: "beIN SPORTS 2", group: "Premium Spor", logo: "https://raw.githubusercontent.com/Mehmetozturkedb/miremuh-canli-spor/main/logos/bein-2.png", url: "https://www.beinsports.com.tr/", streamUrl: "", proxy: true },
-  { id: "bein-3", name: "beIN SPORTS 3", group: "Premium Spor", logo: "https://raw.githubusercontent.com/Mehmetozturkedb/miremuh-canli-spor/main/logos/bein-3.png", url: "https://www.beinsports.com.tr/", streamUrl: "", proxy: true },
-  { id: "bein-4", name: "beIN SPORTS 4", group: "Premium Spor", logo: "https://raw.githubusercontent.com/Mehmetozturkedb/miremuh-canli-spor/main/logos/bein-4.png", url: "https://www.beinsports.com.tr/", streamUrl: "", proxy: true },
-  { id: "ssport-1", name: "S Sport", group: "Premium Spor", logo: "https://raw.githubusercontent.com/Mehmetozturkedb/miremuh-canli-spor/main/logos/ssport-1.png", url: "https://www.ssport.tv/", streamUrl: "", proxy: true },
-  { id: "ssport-2", name: "S Sport 2", group: "Premium Spor", logo: "https://raw.githubusercontent.com/Mehmetozturkedb/miremuh-canli-spor/main/logos/ssport-2.png", url: "https://www.ssport.tv/", streamUrl: "", proxy: true },
-  { id: "ssport-plus", name: "S Sport Plus", group: "Premium Spor", logo: "https://raw.githubusercontent.com/Mehmetozturkedb/miremuh-canli-spor/main/logos/ssport-plus.png", url: "https://www.ssportplus.com/", streamUrl: "", proxy: true }
+  { id: "miremuh-canli-spor", name: "MİREMUH CANLI SPOR", group: "Ana Yayın", logoFile: "miremuh canli spor.jpg", url: "https://www.trtspor.com.tr/", streamUrl: "", proxy: false },
+  { id: "trt-spor", name: "TRT Spor", group: "Ücretsiz Spor", logoFile: "trt spor.jpg", url: "https://www.trtspor.com.tr/", streamUrl: "", proxy: true },
+  { id: "trt-spor-yildiz", name: "TRT Spor Yıldız", group: "Ücretsiz Spor", logoFile: "trt spor yildiz.jpg", url: "https://www.trtspor.com.tr/", streamUrl: "", proxy: true },
+  { id: "a-spor", name: "A Spor", group: "Ücretsiz Spor", logoFile: "a spor.jpg", url: "https://www.aspor.com.tr/", streamUrl: "", proxy: true },
+  { id: "ht-spor", name: "HT Spor", group: "Ücretsiz Spor", logoFile: "ht spor.jpg", url: "https://www.htspor.com/", streamUrl: "", proxy: true },
+  { id: "fb-tv", name: "FB TV", group: "Kulüp Kanalları", logoFile: "fb tv.jpg", url: "https://www.fenerbahce.org/", streamUrl: "", proxy: true },
+  { id: "bein-1", name: "beIN SPORTS 1", group: "Premium Spor", logoFile: "bein sport 1.png", url: "https://www.beinsports.com.tr/", streamUrl: "", proxy: true },
+  { id: "bein-2", name: "beIN SPORTS 2", group: "Premium Spor", logoFile: "bein sport 2.png", url: "https://www.beinsports.com.tr/", streamUrl: "", proxy: true },
+  { id: "bein-3", name: "beIN SPORTS 3", group: "Premium Spor", logoFile: "bein sport 3.png", url: "https://www.beinsports.com.tr/", streamUrl: "", proxy: true },
+  { id: "bein-4", name: "beIN SPORTS 4", group: "Premium Spor", logoFile: "bein sport 4.png", url: "https://www.beinsports.com.tr/", streamUrl: "", proxy: true },
+  { id: "ssport-1", name: "S Sport", group: "Premium Spor", logoFile: "s sport.png", url: "https://www.ssport.tv/", streamUrl: "", proxy: true },
+  { id: "ssport-2", name: "S Sport 2", group: "Premium Spor", logoFile: "s sport 2.webp", url: "https://www.ssport.tv/", streamUrl: "", proxy: true },
+  { id: "ssport-plus", name: "S Sport Plus", group: "Premium Spor", logoFile: "s sport plus.png", url: "https://www.ssportplus.com/", streamUrl: "", proxy: true }
 ];
 
 const CATALOGS = [
@@ -37,6 +39,9 @@ function getChannel(id) {
 
 function getPoster(channel) {
   if (channel.logo && channel.logo.trim()) return channel.logo.trim();
+  if (channel.logoFile && channel.logoFile.trim()) {
+    return LOGO_BASE + encodeURIComponent(channel.logoFile.trim());
+  }
   return "https://placehold.co/300x450/111111/ffffff?text=" + encodeURIComponent(channel.name);
 }
 
@@ -59,7 +64,7 @@ export default {
       return json({
         addon: "MİREMUH CANLI SPOR",
         status: "Çalışıyor",
-        version: "1.0.2"
+        version: "1.0.3"
       });
     }
 
@@ -90,7 +95,7 @@ export default {
     if (path === "/manifest.json") {
       return json({
         id: "com.miremuh.canlispor",
-        version: "1.0.2",
+        version: "1.0.3",
         name: "MİREMUH CANLI SPOR",
         description: "MİREMUH CANLI SPOR — Türkçe spor televizyon kanalları kataloğu.",
         types: ["tv"],
