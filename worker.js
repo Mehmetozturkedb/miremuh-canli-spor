@@ -33,11 +33,11 @@ const CATALOGS = [
 const headers = {
   "Content-Type": "application/json; charset=utf-8",
   "Access-Control-Allow-Origin": "*",
-  "Cache-Control": "public, max-age=120"
+  "Cache-Control": "no-store"
 };
 
-function json(data) {
-  return new Response(JSON.stringify(data), { headers });
+function json(data, status = 200) {
+  return new Response(JSON.stringify(data), { status, headers });
 }
 
 function getChannel(id) {
@@ -50,6 +50,29 @@ function getPoster(channel) {
     return LOGO_BASE + encodeURIComponent(channel.logoFile.trim());
   }
   return "https://placehold.co/300x450/111111/ffffff?text=" + encodeURIComponent(channel.name);
+}
+
+function extractAuthorizedPath(url, env) {
+  const secret = env && env.ACCESS_KEY ? String(env.ACCESS_KEY).trim() : "";
+  const decodedPath = decodeURIComponent(url.pathname);
+
+  if (!secret) {
+    return { ok: false, path: decodedPath, secret: "" };
+  }
+
+  const prefix = `/${secret}`;
+  if (decodedPath === prefix) {
+    return { ok: true, path: "/", secret };
+  }
+  if (decodedPath.startsWith(`${prefix}/`)) {
+    return { ok: true, path: decodedPath.slice(prefix.length) || "/", secret };
+  }
+
+  if (url.searchParams.get("key") === secret) {
+    return { ok: true, path: decodedPath, secret };
+  }
+
+  return { ok: false, path: decodedPath, secret };
 }
 
 async function fetchAddonStreams(addon, channel) {
@@ -89,9 +112,8 @@ async function fetchAddonStreams(addon, channel) {
 }
 
 export default {
-  async fetch(request) {
+  async fetch(request, env) {
     const url = new URL(request.url);
-    const path = decodeURIComponent(url.pathname);
 
     if (request.method === "OPTIONS") {
       return new Response(null, {
@@ -103,11 +125,19 @@ export default {
       });
     }
 
+    const auth = extractAuthorizedPath(url, env);
+    if (!auth.ok) {
+      return json({ error: "Erişim reddedildi" }, 403);
+    }
+
+    const path = auth.path;
+
     if (path === "/" || path === "/health") {
       return json({
         addon: "MİREMUH CANLI SPOR",
         status: "Çalışıyor",
-        version: "1.0.5",
+        version: "1.0.6",
+        protected: true,
         externalAddons: EXTERNAL_ADDONS.map(a => a.name)
       });
     }
@@ -139,9 +169,9 @@ export default {
     if (path === "/manifest.json") {
       return json({
         id: "com.miremuh.canlispor",
-        version: "1.0.5",
+        version: "1.0.6",
         name: "MİREMUH CANLI SPOR",
-        description: "MİREMUH CANLI SPOR — Türkçe spor televizyon kanalları kataloğu.",
+        description: "MİREMUH CANLI SPOR — Kişisel spor televizyon kanalları kataloğu.",
         types: ["tv"],
         idPrefixes: ["miremuh:"],
         resources: [
@@ -202,8 +232,9 @@ export default {
       const streams = [];
 
       if (channel.streamUrl) {
+        const keyQuery = auth.secret ? `&key=${encodeURIComponent(auth.secret)}` : "";
         const playUrl = channel.proxy
-          ? `${url.origin}/proxy?id=${encodeURIComponent(channel.id)}`
+          ? `${url.origin}/proxy?id=${encodeURIComponent(channel.id)}${keyQuery}`
           : channel.streamUrl;
 
         streams.push({
@@ -225,6 +256,6 @@ export default {
       return json({ streams });
     }
 
-    return json({ error: "Bulunamadı" });
+    return json({ error: "Bulunamadı" }, 404);
   }
 };
