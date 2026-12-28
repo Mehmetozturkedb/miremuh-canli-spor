@@ -1,26 +1,42 @@
 const LOGO_BASE = "https://raw.githubusercontent.com/Mehmetozturkedb/miremuh-canli-spor/main/logos/";
 
 const EXTERNAL_ADDONS = [
-  { name: "Anthology", baseUrl: "https://falsisdev.github.io/anthology/stremio" },
-  { name: "NuvioSports", baseUrl: "https://nuviosports.xyz" },
-  { name: "Nuvio TR", baseUrl: "https://raw.githubusercontent.com/onrcvndev/nuvio-plugin-tr/main" },
-  { name: "Highfly", baseUrl: "https://sports.highfly.to/2f73c19e-3e58-4f8b-80b9-da957c984212.87822840136345cf" }
+  {
+    name: "Anthology",
+    baseUrl: "https://falsisdev.github.io/anthology/stremio"
+  },
+  {
+    name: "Xperience",
+    baseUrl: "https://xperience-app.com/manifest/01573205-a586-465e-abd1-22fe538a569a/eyJhbGciOiJIUzI1NiJ9.eyJwaWQiOiIwMTU3MzIwNS1hNTg2LTQ2NWUtYWJkMS0yMmZlNTM4YTU2OWEiLCJraWQiOiIwM2MyY2YzYi1iODgwLTQxZjEtOWUyNy03Mzg5OTY5M2ViMzMiLCJzY29wZSI6Im1hbmlmZXN0Iiwic3ViIjoiODI4NWE1MGQtZDZhYS00ZTA0LTk3ZDYtMWY4MGIwZWQxMmY4IiwiaWF0IjowfQ.7n-_YcEYfAG6g9IqJu6SXEsLFnXS4EnPiPCT9iTkpKM"
+  },
+  {
+    name: "Sport Streams",
+    baseUrl: "https://sports.highfly.to/2f73c19e-3e58-4f8b-80b9-da957c984212.87822840136345cf"
+  },
+  {
+    name: "NuvioSports",
+    baseUrl: "https://nuviosports.xyz/eyJyZXBsYXlTb3VyY2VzIjoic29jY2VyZnVsbCxsaXZldHYiLCJzcG9ydHMiOiJmb290YmFsbCIsInRpbWV6b25lIjoiRXVyb3BlL0lzdGFuYnVsIn0"
+  },
+  {
+    name: "Nuvio TR",
+    baseUrl: "https://raw.githubusercontent.com/onrcvndev/nuvio-plugin-tr/main"
+  }
 ];
 
 const CHANNELS = [
   { id: "miremuh-canli-spor", name: "MİREMUH CANLI SPOR", group: "Ana Yayın", logoFile: "miremuh canli spor.jpg", streamUrl: "", proxy: false, aliases: ["MİREMUH CANLI SPOR"] },
-  { id: "trt-spor", name: "TRT Spor", group: "Ücretsiz Spor", logoFile: "trt spor.jpg", streamUrl: "", proxy: true, aliases: ["TRT Spor", "TRT SPOR"] },
-  { id: "trt-spor-yildiz", name: "TRT Spor Yıldız", group: "Ücretsiz Spor", logoFile: "trt spor yildiz.jpg", streamUrl: "", proxy: true, aliases: ["TRT Spor Yıldız", "TRT Spor Yildiz"] },
-  { id: "a-spor", name: "A Spor", group: "Ücretsiz Spor", logoFile: "a spor.jpg", streamUrl: "", proxy: true, aliases: ["A Spor", "A SPOR"] },
-  { id: "ht-spor", name: "HT Spor", group: "Ücretsiz Spor", logoFile: "ht spor.jpg", streamUrl: "", proxy: true, aliases: ["HT Spor", "HT SPOR"] },
-  { id: "fb-tv", name: "FB TV", group: "Kulüp Kanalları", logoFile: "fb tv.jpg", streamUrl: "", proxy: true, aliases: ["FB TV", "Fenerbahçe TV"] },
-  { id: "bein-1", name: "beIN SPORTS 1", group: "Premium Spor", logoFile: "bein sport 1.png", streamUrl: "", proxy: true, aliases: ["beIN SPORTS 1", "beIN Sport 1", "Bein Sports 1"] },
-  { id: "bein-2", name: "beIN SPORTS 2", group: "Premium Spor", logoFile: "bein sport 2.png", streamUrl: "", proxy: true, aliases: ["beIN SPORTS 2", "beIN Sport 2", "Bein Sports 2"] },
-  { id: "bein-3", name: "beIN SPORTS 3", group: "Premium Spor", logoFile: "bein sport 3.png", streamUrl: "", proxy: true, aliases: ["beIN SPORTS 3", "beIN Sport 3", "Bein Sports 3"] },
-  { id: "bein-4", name: "beIN SPORTS 4", group: "Premium Spor", logoFile: "bein sport 4.png", streamUrl: "", proxy: true, aliases: ["beIN SPORTS 4", "beIN Sport 4", "Bein Sports 4"] },
-  { id: "ssport-1", name: "S Sport", group: "Premium Spor", logoFile: "s sport.png", streamUrl: "", proxy: true, aliases: ["S Sport", "S SPORT"] },
-  { id: "ssport-2", name: "S Sport 2", group: "Premium Spor", logoFile: "s sport 2.webp", streamUrl: "", proxy: true, aliases: ["S Sport 2", "S SPORT 2"] },
-  { id: "ssport-plus", name: "S Sport Plus", group: "Premium Spor", logoFile: "s sport plus.png", streamUrl: "", proxy: true, aliases: ["S Sport Plus", "S Sport+"] }
+  { id: "trt-spor", name: "TRT Spor", group: "Ücretsiz Spor", logoFile: "trt spor.jpg", streamUrl: "", proxy: true, aliases: ["TRT Spor", "TRT SPOR", "trtspor"] },
+  { id: "trt-spor-yildiz", name: "TRT Spor Yıldız", group: "Ücretsiz Spor", logoFile: "trt spor yildiz.jpg", streamUrl: "", proxy: true, aliases: ["TRT Spor Yıldız", "TRT Spor Yildiz", "trtsporyildiz"] },
+  { id: "a-spor", name: "A Spor", group: "Ücretsiz Spor", logoFile: "a spor.jpg", streamUrl: "", proxy: true, aliases: ["A Spor", "A SPOR", "aspor"] },
+  { id: "ht-spor", name: "HT Spor", group: "Ücretsiz Spor", logoFile: "ht spor.jpg", streamUrl: "", proxy: true, aliases: ["HT Spor", "HT SPOR", "htspor"] },
+  { id: "fb-tv", name: "FB TV", group: "Kulüp Kanalları", logoFile: "fb tv.jpg", streamUrl: "", proxy: true, aliases: ["FB TV", "Fenerbahçe TV", "fbtv"] },
+  { id: "bein-1", name: "beIN SPORTS 1", group: "Premium Spor", logoFile: "bein sport 1.png", streamUrl: "", proxy: true, aliases: ["beIN SPORTS 1", "beIN Sport 1", "Bein Sports 1", "beIN Sports 1 HD", "beinsports1"] },
+  { id: "bein-2", name: "beIN SPORTS 2", group: "Premium Spor", logoFile: "bein sport 2.png", streamUrl: "", proxy: true, aliases: ["beIN SPORTS 2", "beIN Sport 2", "Bein Sports 2", "beinsports2"] },
+  { id: "bein-3", name: "beIN SPORTS 3", group: "Premium Spor", logoFile: "bein sport 3.png", streamUrl: "", proxy: true, aliases: ["beIN SPORTS 3", "beIN Sport 3", "Bein Sports 3", "beinsports3"] },
+  { id: "bein-4", name: "beIN SPORTS 4", group: "Premium Spor", logoFile: "bein sport 4.png", streamUrl: "", proxy: true, aliases: ["beIN SPORTS 4", "beIN Sport 4", "Bein Sports 4", "beinsports4"] },
+  { id: "ssport-1", name: "S Sport", group: "Premium Spor", logoFile: "s sport.png", streamUrl: "", proxy: true, aliases: ["S Sport", "S SPORT", "S Sport 1", "ssport1"] },
+  { id: "ssport-2", name: "S Sport 2", group: "Premium Spor", logoFile: "s sport 2.webp", streamUrl: "", proxy: true, aliases: ["S Sport 2", "S SPORT 2", "ssport2"] },
+  { id: "ssport-plus", name: "S Sport Plus", group: "Premium Spor", logoFile: "s sport plus.png", streamUrl: "", proxy: true, aliases: ["S Sport Plus", "S Sport+", "ssportplus"] }
 ];
 
 const CATALOGS = [
@@ -82,14 +98,14 @@ async function fetchAddonStreams(addon, channel) {
     ...(channel.aliases || []).map(a => encodeURIComponent(a))
   ];
 
-  const types = ["tv", "channel"];
+  const types = ["tv", "channel", "live"];
 
   for (const type of types) {
     for (const rawId of candidateIds) {
       const endpoint = `${addon.baseUrl}/stream/${type}/${rawId}.json`;
       try {
         const res = await fetch(endpoint, {
-          signal: AbortSignal.timeout(3500),
+          signal: AbortSignal.timeout(5500),
           headers: { "Accept": "application/json" }
         });
         if (!res.ok) continue;
@@ -136,7 +152,7 @@ export default {
       return json({
         addon: "MİREMUH CANLI SPOR",
         status: "Çalışıyor",
-        version: "1.0.6",
+        version: "1.0.7",
         protected: true,
         externalAddons: EXTERNAL_ADDONS.map(a => a.name)
       });
@@ -169,7 +185,7 @@ export default {
     if (path === "/manifest.json") {
       return json({
         id: "com.miremuh.canlispor",
-        version: "1.0.6",
+        version: "1.0.7",
         name: "MİREMUH CANLI SPOR",
         description: "MİREMUH CANLI SPOR — Kişisel spor televizyon kanalları kataloğu.",
         types: ["tv"],
