@@ -1,11 +1,9 @@
-const ADDON_VERSION = "1.0.8";
+const ADDON_VERSION = "1.0.9";
 const ADDON_ID = "com.miremuh.canlispor";
 const ADDON_NAME = "MİREMUH CANLI SPOR";
 
 const DEFAULT_EXTERNAL_ADDONS = [
-  { id: "anthology", name: "Anthology", baseUrl: "https://falsisdev.github.io/anthology/stremio" },
-  { id: "nuvio-sports", name: "NuvioSports", baseUrl: "https://nuviosports.example" },
-  { id: "nuvio-tr", name: "Nuvio TR", baseUrl: "https://raw.githubusercontent.com/example/nuvio-tr/main" }
+  { id: "anthology", name: "Anthology", baseUrl: "https://falsisdev.github.io/anthology/stremio" }
 ];
 
 const STREAM_TYPES = ["tv", "channel", "live", "events", "sports"];
@@ -41,21 +39,23 @@ function jsonResponse(data, status = 200) {
   });
 }
 
+function normalizeBaseUrl(raw) {
+  return String(raw || "").trim().replace(/\/+$/, "").replace(/\/manifest\.json$/i, "");
+}
+
 function getExternalAddons(env) {
   const list = [...DEFAULT_EXTERNAL_ADDONS];
-  if (env?.XPERIENCE_BASE_URL) {
-    list.push({
-      id: "xperience",
-      name: "Xperience",
-      baseUrl: String(env.XPERIENCE_BASE_URL).replace(/\/+$/, "").replace(/\/manifest\.json$/i, "")
-    });
-  }
-  if (env?.HIGHFLY_BASE_URL) {
-    list.push({
-      id: "highfly",
-      name: "Sport Streams (Highfly)",
-      baseUrl: String(env.HIGHFLY_BASE_URL).replace(/\/+$/, "").replace(/\/manifest\.json$/i, "")
-    });
+  const extras = [
+    ["xperience", "Xperience", env?.XPERIENCE_BASE_URL],
+    ["highfly", "Sport Streams (Highfly)", env?.HIGHFLY_BASE_URL],
+    ["nuvio-sports", "NuvioSports", env?.NUVIO_SPORTS_BASE_URL],
+    ["nuvio-tr", "Nuvio TR", env?.NUVIO_TR_BASE_URL]
+  ];
+  for (const [id, name, val] of extras) {
+    const baseUrl = normalizeBaseUrl(val);
+    if (baseUrl && !baseUrl.includes(".example")) {
+      list.push({ id, name, baseUrl });
+    }
   }
   return list;
 }
@@ -75,57 +75,101 @@ async function fetchWithTimeout(url, ms = 5500) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), ms);
   try {
-    const res = await fetch(url, { signal: controller.signal });
-    return res;
+    return await fetch(url, { signal: controller.signal });
   } finally {
     clearTimeout(timer);
   }
 }
 
-async function queryAddonWithReport(addon, candidateIds) {
-  const base = String(addon.baseUrl || "").replace(/\/+$/, "").replace(/\/manifest\.json$/i, "");
+async function discoverAddonCatalogIds(addon, channel) {
+  const base = normalizeBaseUrl(addon.baseUrl);
+  const discovered = [];
+  if (!base || !channel) return discovered;
+
+  try {
+    const mRes = await fetchWithTimeout(`${base}/manifest.json`, 4500);
+    if (!mRes.ok) return discovered;
+    const manifest = await mRes.json();
+    const catalogs = Array.isArray(manifest?.catalogs) ? manifest.catalogs : [];
+    const terms = [channel.name, ...(channel.aliases || [])]
+      .map((t) => String(t).toLowerCase().replace(/\s+/g, ""))
+      .filter(Boolean);
+
+    for (const cat of catalogs.slice(0, 6)) {
+      const cType = cat?.type || "tv";
+      const cId = cat?.id;
+      if (!cId) continue;
+      const cRes = await fetchWithTimeout(`${base}/catalog/${encodeURIComponent(cType)}/${encodeURIComponent(cId)}.json`, 4500);
+      if (!cRes.ok) continue;
+      const cData = await cRes.json();
+      const metas = Array.isArray(cData?.metas) ? cData.metas : [];
+      for (const m of metas) {
+        const hay = `${m?.name || ""} ${m?.id || ""}`.toLowerCase().replace(/\s+/g, "");
+        if (terms.some((t) => hay.includes(t)) && m?.id) {
+          discovered.push({ type: m?.type || cType, id: String(m.id) });
+        }
+      }
+    }
+  } catch {
+    // Keşif başarısızsa standart adaylara düş
+  }
+
+  return discovered.slice(0, 6);
+}
+
+async function queryAddonWithReport(addon, channel, candidateIds) {
+  const base = normalizeBaseUrl(addon.baseUrl);
   const report = {
     id: addon.id,
     name: addon.name,
     streamCount: 0,
     hits: [],
+    discoveredIds: [],
     errors: [],
     streams: []
   };
 
-  if (!base || base.includes(".example")) {
-    report.errors.push("placeholder-url");
+  if (!base) {
+    report.errors.push("missing-url");
     return report;
   }
 
-  for (const type of STREAM_TYPES) {
-    for (const cid of candidateIds.slice(0, 6)) {
-      const url = `${base}/stream/${encodeURIComponent(type)}/${encodeURIComponent(cid)}.json`;
-      try {
-        const res = await fetchWithTimeout(url, 5500);
-        if (!res.ok) {
-          if (report.errors.length < 5) report.errors.push(`${type}/${cid}:${res.status}`);
-          continue;
+  const discovered = await discoverAddonCatalogIds(addon, channel);
+  report.discoveredIds = discovered.map((d) => `${d.type}/${d.id}`);
+
+  const targets = [
+    ...discovered,
+    ...STREAM_TYPES.flatMap((type) =>
+      candidateIds.slice(0, 5).map((cid) => ({ type, id: cid }))
+    )
+  ];
+
+  for (const t of targets.slice(0, 18)) {
+    const url = `${base}/stream/${encodeURIComponent(t.type)}/${encodeURIComponent(t.id)}.json`;
+    try {
+      const res = await fetchWithTimeout(url, 5500);
+      if (!res.ok) {
+        if (report.errors.length < 5) report.errors.push(`${t.type}/${t.id}:${res.status}`);
+        continue;
+      }
+      const data = await res.json();
+      const items = Array.isArray(data?.streams) ? data.streams : [];
+      if (items.length > 0) {
+        report.hits.push(`${t.type}/${t.id}:${items.length}`);
+        for (const item of items) {
+          report.streams.push({
+            ...item,
+            name: item?.name || addon.name,
+            title: item?.title || item?.name || t.id,
+            _sourceAddon: addon.name
+          });
         }
-        const data = await res.json();
-        const items = Array.isArray(data?.streams) ? data.streams : [];
-        if (items.length > 0) {
-          report.hits.push(`${type}/${cid}:${items.length}`);
-          for (const item of items) {
-            report.streams.push({
-              ...item,
-              name: item?.name || addon.name,
-              title: item?.title || item?.name || cid,
-              _sourceAddon: addon.name
-            });
-          }
-          report.streamCount = report.streams.length;
-          return report;
-        }
-      } catch (err) {
-        if (report.errors.length < 5) {
-          report.errors.push(`${type}/${cid}:${err?.name === "AbortError" ? "timeout" : "err"}`);
-        }
+        report.streamCount = report.streams.length;
+        return report;
+      }
+    } catch (err) {
+      if (report.errors.length < 5) {
+        report.errors.push(`${t.type}/${t.id}:${err?.name === "AbortError" ? "timeout" : "err"}`);
       }
     }
   }
@@ -198,7 +242,9 @@ export default {
       const targetId = url.searchParams.get("id") || "bein-1";
       const channel = CHANNELS.find((c) => c.id === targetId || `miremuh:${c.id}` === targetId);
       const candidateIds = buildCandidateIds(channel, targetId);
-      const reports = await Promise.all(addons.map((a) => queryAddonWithReport(a, candidateIds)));
+      const reports = await Promise.all(
+        addons.map((a) => queryAddonWithReport(a, channel, candidateIds))
+      );
       return jsonResponse({
         version: ADDON_VERSION,
         targetId,
@@ -211,7 +257,9 @@ export default {
       const rawId = decodeURIComponent(route.slice(2).join("/").replace(/\.json$/i, ""));
       const channel = CHANNELS.find((c) => `miremuh:${c.id}` === rawId || c.id === rawId);
       const candidateIds = buildCandidateIds(channel, rawId);
-      const reports = await Promise.all(addons.map((a) => queryAddonWithReport(a, candidateIds)));
+      const reports = await Promise.all(
+        addons.map((a) => queryAddonWithReport(a, channel, candidateIds))
+      );
       const merged = dedupeStreams(reports.flatMap((r) => r.streams));
       return jsonResponse({ streams: merged });
     }
