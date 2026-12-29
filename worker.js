@@ -1,4 +1,4 @@
-const ADDON_VERSION = "1.0.9";
+const ADDON_VERSION = "1.0.10";
 const ADDON_ID = "com.miremuh.canlispor";
 const ADDON_NAME = "MİREMUH CANLI SPOR";
 
@@ -12,20 +12,30 @@ const CHANNELS = [
   {
     id: "bein-1",
     name: "beIN SPORTS 1",
+    catalogs: ["spor-genel", "premium-spor"],
     aliases: ["bein sports 1", "bein 1", "beinsports1"],
     externalIds: ["bein-1", "bein1", "tr-bein-1", "bein-sports-1-tr"]
   },
   {
     id: "ssport-1",
     name: "S Sport 1",
+    catalogs: ["spor-genel", "premium-spor"],
     aliases: ["s sport 1", "ssport 1", "ssport1"],
     externalIds: ["ssport-1", "ssport1", "s-sport-1"]
   },
   {
     id: "trt-spor",
     name: "TRT Spor",
+    catalogs: ["spor-genel", "ucretsiz-spor"],
     aliases: ["trt spor", "trtspor"],
     externalIds: ["trt-spor", "trtspor"]
+  },
+  {
+    id: "gs-tv",
+    name: "GS TV",
+    catalogs: ["spor-genel", "kulup-kanallari"],
+    aliases: ["gs tv", "galatasaray tv", "gstv"],
+    externalIds: ["gs-tv", "gstv"]
   }
 ];
 
@@ -212,6 +222,20 @@ function buildManifest() {
   };
 }
 
+function buildCatalogMetas(catalogId) {
+  const filtered =
+    catalogId === "spor-genel"
+      ? CHANNELS
+      : CHANNELS.filter((c) => Array.isArray(c.catalogs) && c.catalogs.includes(catalogId));
+
+  return filtered.map((c) => ({
+    id: `miremuh:${c.id}`,
+    type: "tv",
+    name: c.name,
+    genres: ["Spor", "Canlı TV"]
+  }));
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -235,6 +259,25 @@ export default {
         ok: true,
         version: ADDON_VERSION,
         externalAddons: addons.map((a) => ({ id: a.id, name: a.name }))
+      });
+    }
+
+    if (route[0] === "catalog" && route.length >= 3) {
+      const catalogId = decodeURIComponent(route[2].replace(/\.json$/i, ""));
+      return jsonResponse({ metas: buildCatalogMetas(catalogId) });
+    }
+
+    if (route[0] === "meta" && route.length >= 3) {
+      const rawId = decodeURIComponent(route.slice(2).join("/").replace(/\.json$/i, ""));
+      const channel = CHANNELS.find((c) => `miremuh:${c.id}` === rawId || c.id === rawId);
+      if (!channel) return jsonResponse({ meta: null });
+      return jsonResponse({
+        meta: {
+          id: `miremuh:${channel.id}`,
+          type: "tv",
+          name: channel.name,
+          genres: ["Spor", "Canlı TV"]
+        }
       });
     }
 
