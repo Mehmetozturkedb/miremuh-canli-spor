@@ -1,277 +1,221 @@
-const LOGO_BASE = "https://raw.githubusercontent.com/Mehmetozturkedb/miremuh-canli-spor/main/logos/";
+const ADDON_VERSION = "1.0.8";
+const ADDON_ID = "com.miremuh.canlispor";
+const ADDON_NAME = "MİREMUH CANLI SPOR";
 
-const EXTERNAL_ADDONS = [
-  {
-    name: "Anthology",
-    baseUrl: "https://falsisdev.github.io/anthology/stremio"
-  },
-  {
-    name: "Xperience",
-    baseUrl: "https://xperience-app.com/manifest/01573205-a586-465e-abd1-22fe538a569a/eyJhbGciOiJIUzI1NiJ9.eyJwaWQiOiIwMTU3MzIwNS1hNTg2LTQ2NWUtYWJkMS0yMmZlNTM4YTU2OWEiLCJraWQiOiIwM2MyY2YzYi1iODgwLTQxZjEtOWUyNy03Mzg5OTY5M2ViMzMiLCJzY29wZSI6Im1hbmlmZXN0Iiwic3ViIjoiODI4NWE1MGQtZDZhYS00ZTA0LTk3ZDYtMWY4MGIwZWQxMmY4IiwiaWF0IjowfQ.7n-_YcEYfAG6g9IqJu6SXEsLFnXS4EnPiPCT9iTkpKM"
-  },
-  {
-    name: "Sport Streams",
-    baseUrl: "https://sports.highfly.to/2f73c19e-3e58-4f8b-80b9-da957c984212.87822840136345cf"
-  },
-  {
-    name: "NuvioSports",
-    baseUrl: "https://nuviosports.xyz/eyJyZXBsYXlTb3VyY2VzIjoic29jY2VyZnVsbCxsaXZldHYiLCJzcG9ydHMiOiJmb290YmFsbCIsInRpbWV6b25lIjoiRXVyb3BlL0lzdGFuYnVsIn0"
-  },
-  {
-    name: "Nuvio TR",
-    baseUrl: "https://raw.githubusercontent.com/onrcvndev/nuvio-plugin-tr/main"
-  }
+const DEFAULT_EXTERNAL_ADDONS = [
+  { id: "anthology", name: "Anthology", baseUrl: "https://falsisdev.github.io/anthology/stremio" },
+  { id: "nuvio-sports", name: "NuvioSports", baseUrl: "https://nuviosports.example" },
+  { id: "nuvio-tr", name: "Nuvio TR", baseUrl: "https://raw.githubusercontent.com/example/nuvio-tr/main" }
 ];
+
+const STREAM_TYPES = ["tv", "channel", "live", "events", "sports"];
 
 const CHANNELS = [
-  { id: "miremuh-canli-spor", name: "MİREMUH CANLI SPOR", group: "Ana Yayın", logoFile: "miremuh canli spor.jpg", streamUrl: "", proxy: false, aliases: ["MİREMUH CANLI SPOR"] },
-  { id: "trt-spor", name: "TRT Spor", group: "Ücretsiz Spor", logoFile: "trt spor.jpg", streamUrl: "", proxy: true, aliases: ["TRT Spor", "TRT SPOR", "trtspor"] },
-  { id: "trt-spor-yildiz", name: "TRT Spor Yıldız", group: "Ücretsiz Spor", logoFile: "trt spor yildiz.jpg", streamUrl: "", proxy: true, aliases: ["TRT Spor Yıldız", "TRT Spor Yildiz", "trtsporyildiz"] },
-  { id: "a-spor", name: "A Spor", group: "Ücretsiz Spor", logoFile: "a spor.jpg", streamUrl: "", proxy: true, aliases: ["A Spor", "A SPOR", "aspor"] },
-  { id: "ht-spor", name: "HT Spor", group: "Ücretsiz Spor", logoFile: "ht spor.jpg", streamUrl: "", proxy: true, aliases: ["HT Spor", "HT SPOR", "htspor"] },
-  { id: "fb-tv", name: "FB TV", group: "Kulüp Kanalları", logoFile: "fb tv.jpg", streamUrl: "", proxy: true, aliases: ["FB TV", "Fenerbahçe TV", "fbtv"] },
-  { id: "bein-1", name: "beIN SPORTS 1", group: "Premium Spor", logoFile: "bein sport 1.png", streamUrl: "", proxy: true, aliases: ["beIN SPORTS 1", "beIN Sport 1", "Bein Sports 1", "beIN Sports 1 HD", "beinsports1"] },
-  { id: "bein-2", name: "beIN SPORTS 2", group: "Premium Spor", logoFile: "bein sport 2.png", streamUrl: "", proxy: true, aliases: ["beIN SPORTS 2", "beIN Sport 2", "Bein Sports 2", "beinsports2"] },
-  { id: "bein-3", name: "beIN SPORTS 3", group: "Premium Spor", logoFile: "bein sport 3.png", streamUrl: "", proxy: true, aliases: ["beIN SPORTS 3", "beIN Sport 3", "Bein Sports 3", "beinsports3"] },
-  { id: "bein-4", name: "beIN SPORTS 4", group: "Premium Spor", logoFile: "bein sport 4.png", streamUrl: "", proxy: true, aliases: ["beIN SPORTS 4", "beIN Sport 4", "Bein Sports 4", "beinsports4"] },
-  { id: "ssport-1", name: "S Sport", group: "Premium Spor", logoFile: "s sport.png", streamUrl: "", proxy: true, aliases: ["S Sport", "S SPORT", "S Sport 1", "ssport1"] },
-  { id: "ssport-2", name: "S Sport 2", group: "Premium Spor", logoFile: "s sport 2.webp", streamUrl: "", proxy: true, aliases: ["S Sport 2", "S SPORT 2", "ssport2"] },
-  { id: "ssport-plus", name: "S Sport Plus", group: "Premium Spor", logoFile: "s sport plus.png", streamUrl: "", proxy: true, aliases: ["S Sport Plus", "S Sport+", "ssportplus"] }
+  {
+    id: "bein-1",
+    name: "beIN SPORTS 1",
+    aliases: ["bein sports 1", "bein 1", "beinsports1"],
+    externalIds: ["bein-1", "bein1", "tr-bein-1", "bein-sports-1-tr"]
+  },
+  {
+    id: "ssport-1",
+    name: "S Sport 1",
+    aliases: ["s sport 1", "ssport 1", "ssport1"],
+    externalIds: ["ssport-1", "ssport1", "s-sport-1"]
+  },
+  {
+    id: "trt-spor",
+    name: "TRT Spor",
+    aliases: ["trt spor", "trtspor"],
+    externalIds: ["trt-spor", "trtspor"]
+  }
 ];
 
-const CATALOGS = [
-  { id: "spor-genel", name: "MİREMUH CANLI SPOR", group: null },
-  { id: "ucretsiz-spor", name: "Ücretsiz Spor Kanalları", group: "Ücretsiz Spor" },
-  { id: "premium-spor", name: "Premium Spor Kanalları", group: "Premium Spor" },
-  { id: "kulup-kanallari", name: "Kulüp Kanalları", group: "Kulüp Kanalları" }
-];
-
-const headers = {
-  "Content-Type": "application/json; charset=utf-8",
-  "Access-Control-Allow-Origin": "*",
-  "Cache-Control": "no-store"
-};
-
-function json(data, status = 200) {
-  return new Response(JSON.stringify(data), { status, headers });
+function jsonResponse(data, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Access-Control-Allow-Origin": "*"
+    }
+  });
 }
 
-function getChannel(id) {
-  return CHANNELS.find(c => c.id === id.replace(/^miremuh:/, ""));
+function getExternalAddons(env) {
+  const list = [...DEFAULT_EXTERNAL_ADDONS];
+  if (env?.XPERIENCE_BASE_URL) {
+    list.push({
+      id: "xperience",
+      name: "Xperience",
+      baseUrl: String(env.XPERIENCE_BASE_URL).replace(/\/+$/, "").replace(/\/manifest\.json$/i, "")
+    });
+  }
+  if (env?.HIGHFLY_BASE_URL) {
+    list.push({
+      id: "highfly",
+      name: "Sport Streams (Highfly)",
+      baseUrl: String(env.HIGHFLY_BASE_URL).replace(/\/+$/, "").replace(/\/manifest\.json$/i, "")
+    });
+  }
+  return list;
 }
 
-function getPoster(channel) {
-  if (channel.logo && channel.logo.trim()) return channel.logo.trim();
-  if (channel.logoFile && channel.logoFile.trim()) {
-    return LOGO_BASE + encodeURIComponent(channel.logoFile.trim());
+function buildCandidateIds(channel, rawId) {
+  const clean = String(rawId || "").replace(/^miremuh:/i, "").trim();
+  const set = new Set([clean, rawId]);
+  if (channel) {
+    set.add(channel.id);
+    for (const a of channel.aliases || []) set.add(a);
+    for (const e of channel.externalIds || []) set.add(e);
   }
-  return "https://placehold.co/300x450/111111/ffffff?text=" + encodeURIComponent(channel.name);
+  return [...set].filter(Boolean);
 }
 
-function extractAuthorizedPath(url, env) {
-  const secret = env && env.ACCESS_KEY ? String(env.ACCESS_KEY).trim() : "";
-  const decodedPath = decodeURIComponent(url.pathname);
-
-  if (!secret) {
-    return { ok: false, path: decodedPath, secret: "" };
+async function fetchWithTimeout(url, ms = 5500) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), ms);
+  try {
+    const res = await fetch(url, { signal: controller.signal });
+    return res;
+  } finally {
+    clearTimeout(timer);
   }
-
-  const prefix = `/${secret}`;
-  if (decodedPath === prefix) {
-    return { ok: true, path: "/", secret };
-  }
-  if (decodedPath.startsWith(`${prefix}/`)) {
-    return { ok: true, path: decodedPath.slice(prefix.length) || "/", secret };
-  }
-
-  if (url.searchParams.get("key") === secret) {
-    return { ok: true, path: decodedPath, secret };
-  }
-
-  return { ok: false, path: decodedPath, secret };
 }
 
-async function fetchAddonStreams(addon, channel) {
-  const candidateIds = [
-    encodeURIComponent("miremuh:" + channel.id),
-    encodeURIComponent(channel.id),
-    ...(channel.aliases || []).map(a => encodeURIComponent(a))
-  ];
+async function queryAddonWithReport(addon, candidateIds) {
+  const base = String(addon.baseUrl || "").replace(/\/+$/, "").replace(/\/manifest\.json$/i, "");
+  const report = {
+    id: addon.id,
+    name: addon.name,
+    streamCount: 0,
+    hits: [],
+    errors: [],
+    streams: []
+  };
 
-  const types = ["tv", "channel", "live"];
+  if (!base || base.includes(".example")) {
+    report.errors.push("placeholder-url");
+    return report;
+  }
 
-  for (const type of types) {
-    for (const rawId of candidateIds) {
-      const endpoint = `${addon.baseUrl}/stream/${type}/${rawId}.json`;
+  for (const type of STREAM_TYPES) {
+    for (const cid of candidateIds.slice(0, 6)) {
+      const url = `${base}/stream/${encodeURIComponent(type)}/${encodeURIComponent(cid)}.json`;
       try {
-        const res = await fetch(endpoint, {
-          signal: AbortSignal.timeout(5500),
-          headers: { "Accept": "application/json" }
-        });
-        if (!res.ok) continue;
-
+        const res = await fetchWithTimeout(url, 5500);
+        if (!res.ok) {
+          if (report.errors.length < 5) report.errors.push(`${type}/${cid}:${res.status}`);
+          continue;
+        }
         const data = await res.json();
-        if (!Array.isArray(data.streams) || data.streams.length === 0) continue;
-
-        return data.streams.map(s => ({
-          ...s,
-          name: s.name ? `[${addon.name}] ${s.name}` : addon.name,
-          title: s.title || `${channel.name} · ${addon.name}`
-        }));
-      } catch {
-        // Zaman aşımı veya erişim hatasında sıradaki adaya geç
+        const items = Array.isArray(data?.streams) ? data.streams : [];
+        if (items.length > 0) {
+          report.hits.push(`${type}/${cid}:${items.length}`);
+          for (const item of items) {
+            report.streams.push({
+              ...item,
+              name: item?.name || addon.name,
+              title: item?.title || item?.name || cid,
+              _sourceAddon: addon.name
+            });
+          }
+          report.streamCount = report.streams.length;
+          return report;
+        }
+      } catch (err) {
+        if (report.errors.length < 5) {
+          report.errors.push(`${type}/${cid}:${err?.name === "AbortError" ? "timeout" : "err"}`);
+        }
       }
     }
   }
 
-  return [];
+  return report;
+}
+
+function dedupeStreams(streams) {
+  const seen = new Set();
+  const out = [];
+  for (const s of streams) {
+    const key = `${s?.url || s?.externalUrl || s?.infoHash || ""}::${s?.title || s?.name || ""}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const { _sourceAddon, ...clean } = s;
+    out.push(clean);
+  }
+  return out;
+}
+
+function buildManifest() {
+  return {
+    id: ADDON_ID,
+    version: ADDON_VERSION,
+    name: ADDON_NAME,
+    description: `${ADDON_NAME} – Kişisel spor televizyon kanalları kataloğu.`,
+    types: ["tv"],
+    idPrefixes: ["miremuh:"],
+    resources: [
+      "catalog",
+      { name: "meta", types: ["tv"], idPrefixes: ["miremuh:"] },
+      { name: "stream", types: ["tv"], idPrefixes: ["miremuh:"] }
+    ],
+    catalogs: [
+      { type: "tv", id: "spor-genel", name: ADDON_NAME },
+      { type: "tv", id: "ucretsiz-spor", name: "Ücretsiz Spor Kanalları" },
+      { type: "tv", id: "premium-spor", name: "Premium Spor Kanalları" },
+      { type: "tv", id: "kulup-kanallari", name: "Kulüp Kanalları" }
+    ]
+  };
 }
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    const parts = url.pathname.split("/").filter(Boolean);
 
-    if (request.method === "OPTIONS") {
-      return new Response(null, {
-        headers: {
-          "Access-Control-Allow-Origin": "*",
-          "Access-Control-Allow-Methods": "GET, OPTIONS",
-          "Access-Control-Allow-Headers": "Content-Type"
-        }
+    const accessKey = env?.ACCESS_KEY;
+    const keyIndex = accessKey && parts[0] === accessKey ? 1 : 0;
+    if (accessKey && keyIndex === 0) {
+      return jsonResponse({ error: "Unauthorized" }, 401);
+    }
+
+    const route = parts.slice(keyIndex);
+    const addons = getExternalAddons(env);
+
+    if (route.length === 0 || route[0] === "manifest.json") {
+      return jsonResponse(buildManifest());
+    }
+
+    if (route[0] === "health") {
+      return jsonResponse({
+        ok: true,
+        version: ADDON_VERSION,
+        externalAddons: addons.map((a) => ({ id: a.id, name: a.name }))
       });
     }
 
-    const auth = extractAuthorizedPath(url, env);
-    if (!auth.ok) {
-      return json({ error: "Erişim reddedildi" }, 403);
-    }
-
-    const path = auth.path;
-
-    if (path === "/" || path === "/health") {
-      return json({
-        addon: "MİREMUH CANLI SPOR",
-        status: "Çalışıyor",
-        version: "1.0.7",
-        protected: true,
-        externalAddons: EXTERNAL_ADDONS.map(a => a.name)
+    if (route[0] === "debug" && route[1] === "streams") {
+      const targetId = url.searchParams.get("id") || "bein-1";
+      const channel = CHANNELS.find((c) => c.id === targetId || `miremuh:${c.id}` === targetId);
+      const candidateIds = buildCandidateIds(channel, targetId);
+      const reports = await Promise.all(addons.map((a) => queryAddonWithReport(a, candidateIds)));
+      return jsonResponse({
+        version: ADDON_VERSION,
+        targetId,
+        candidateIds,
+        reports: reports.map(({ streams, ...rest }) => rest)
       });
     }
 
-    if (path === "/proxy") {
-      const id = url.searchParams.get("id") || "";
-      const channel = getChannel(id);
-      if (!channel || !channel.streamUrl) {
-        return new Response("Yayın bağlantısı tanımlı değil", { status: 404 });
-      }
-
-      const upstream = await fetch(channel.streamUrl, {
-        headers: {
-          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
-          "Referer": new URL(channel.streamUrl).origin + "/"
-        }
-      });
-
-      return new Response(upstream.body, {
-        status: upstream.status,
-        headers: {
-          "Content-Type": upstream.headers.get("Content-Type") || "application/vnd.apple.mpegurl",
-          "Access-Control-Allow-Origin": "*",
-          "Cache-Control": "no-store"
-        }
-      });
+    if (route[0] === "stream" && route.length >= 3) {
+      const rawId = decodeURIComponent(route.slice(2).join("/").replace(/\.json$/i, ""));
+      const channel = CHANNELS.find((c) => `miremuh:${c.id}` === rawId || c.id === rawId);
+      const candidateIds = buildCandidateIds(channel, rawId);
+      const reports = await Promise.all(addons.map((a) => queryAddonWithReport(a, candidateIds)));
+      const merged = dedupeStreams(reports.flatMap((r) => r.streams));
+      return jsonResponse({ streams: merged });
     }
 
-    if (path === "/manifest.json") {
-      return json({
-        id: "com.miremuh.canlispor",
-        version: "1.0.7",
-        name: "MİREMUH CANLI SPOR",
-        description: "MİREMUH CANLI SPOR — Kişisel spor televizyon kanalları kataloğu.",
-        types: ["tv"],
-        idPrefixes: ["miremuh:"],
-        resources: [
-          "catalog",
-          { name: "meta", types: ["tv"], idPrefixes: ["miremuh:"] },
-          { name: "stream", types: ["tv"], idPrefixes: ["miremuh:"] }
-        ],
-        catalogs: CATALOGS.map(c => ({
-          type: "tv",
-          id: c.id,
-          name: c.name
-        }))
-      });
-    }
-
-    const catalogMatch = path.match(/^\/catalog\/tv\/([^/]+)\.json$/);
-    if (catalogMatch) {
-      const catalog = CATALOGS.find(c => c.id === catalogMatch[1]);
-      if (!catalog) return json({ metas: [] });
-
-      const channels = catalog.group
-        ? CHANNELS.filter(c => c.group === catalog.group)
-        : CHANNELS;
-
-      return json({
-        metas: channels.map(c => ({
-          id: "miremuh:" + c.id,
-          type: "tv",
-          name: c.name,
-          poster: getPoster(c),
-          posterShape: "square",
-          description: c.group
-        }))
-      });
-    }
-
-    const metaMatch = path.match(/^\/meta\/tv\/(.+)\.json$/);
-    if (metaMatch) {
-      const channel = getChannel(metaMatch[1]);
-      if (!channel) return json({ meta: null });
-
-      return json({
-        meta: {
-          id: "miremuh:" + channel.id,
-          type: "tv",
-          name: channel.name,
-          description: channel.group + " kategorisi.",
-          poster: getPoster(channel)
-        }
-      });
-    }
-
-    const streamMatch = path.match(/^\/stream\/tv\/(.+)\.json$/);
-    if (streamMatch) {
-      const channel = getChannel(streamMatch[1]);
-      if (!channel) return json({ streams: [] });
-
-      const streams = [];
-
-      if (channel.streamUrl) {
-        const keyQuery = auth.secret ? `&key=${encodeURIComponent(auth.secret)}` : "";
-        const playUrl = channel.proxy
-          ? `${url.origin}/proxy?id=${encodeURIComponent(channel.id)}${keyQuery}`
-          : channel.streamUrl;
-
-        streams.push({
-          name: "MİREMUH",
-          title: `${channel.name} · Canlı Yayın`,
-          url: playUrl,
-          behaviorHints: { notWebReady: false }
-        });
-      }
-
-      const externalResults = await Promise.all(
-        EXTERNAL_ADDONS.map(addon => fetchAddonStreams(addon, channel))
-      );
-
-      for (const list of externalResults) {
-        streams.push(...list);
-      }
-
-      return json({ streams });
-    }
-
-    return json({ error: "Bulunamadı" }, 404);
+    return jsonResponse({ error: "Not found" }, 404);
   }
 };
